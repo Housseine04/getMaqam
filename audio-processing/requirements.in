@@ -1,0 +1,6 @@
+av  # reads recordings
+fastapi
+numpy
+onnxruntime  # runs the pitch tracker
+python-multipart  # uploads in fastapi
+uvicorn

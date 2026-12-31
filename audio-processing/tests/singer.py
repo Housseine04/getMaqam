@@ -1,7 +1,9 @@
-"""Sings a maqam as a contour, for tests that need a melody whose maqam is certain."""
+"""Sings a maqam, for tests that need a melody whose maqam is certain."""
 
 from __future__ import annotations
 
+import io
+import wave
 from collections.abc import Sequence
 
 import numpy as np
@@ -63,3 +65,22 @@ def play(notes: Sequence[int], tonic: float = 220.0) -> Contour:
     silence = np.full(2, np.nan)
     pitch = [np.append(np.full(20, float(note)), silence) for note in [*notes, 1200, *notes[::-1]]]
     return Contour(tonic * 2 ** (np.concatenate(pitch) / 1200), STEP)
+
+
+def voice(contour: Contour, rate: int = 16000, loudness: float = 0.25) -> np.ndarray:
+    """The samples of the contour, sung by a plain synthetic voice."""
+    hz = np.repeat(contour.hz, round(contour.step * rate))
+    phase = 2 * np.pi * np.cumsum(np.nan_to_num(hz)) / rate
+    return loudness * sum(np.sin(harmonic * phase) / harmonic for harmonic in range(1, 6)) * ~np.isnan(hz)
+
+
+def wav(*channels: np.ndarray, rate: int = 16000) -> bytes:
+    file = io.BytesIO()
+    with wave.open(file, "wb") as out:
+        out.setparams((len(channels), 2, rate, 0, "NONE", ""))
+        out.writeframes((32767 * np.stack(channels, axis=1)).astype("<i2").tobytes())
+    return file.getvalue()
+
+
+def record(contour: Contour, rate: int = 16000, loudness: float = 0.25) -> bytes:
+    return wav(voice(contour, rate, loudness), rate=rate)
