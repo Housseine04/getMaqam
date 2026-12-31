@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+benchmark/
+requirements-dev.txt
+tests/

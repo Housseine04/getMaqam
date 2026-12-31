@@ -41,7 +41,7 @@ It slides across the data checking combinations:
 * Does this gap look like `2, 4, 4`? (Kurd)
 * Does this gap look like `3, 3, 4`? (Bayati)
 
-Because it only looks for the *distances* between notes, the algorithm is completely immune to transposition. Bayati is Bayati, whether it starts on C, D, or F#.
+Because it only looks for the *distances* between notes, Bayati is Bayati, whether it starts on C, D, or F#.
 
 ## Step 4: The Heart (The Human Listener Bonus)
 

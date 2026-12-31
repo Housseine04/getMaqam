@@ -61,4 +61,6 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 - Specs: GitHub issues in the V2 milestone. Beads hold the steps and link back with `external_ref`.
 - Vocabulary: `CONTEXT.md`. Use its terms in code, issues and UI copy.
 - Decisions: `docs/adr/`.
+- Accuracy: `audio-processing/benchmark/`. After changing identification, run `python -m benchmark --save` and commit the result.
+- Sources: every repository, dataset and paper used to build, train or measure goes in the README's Resources section with its terms, in the same pull request.
 - Pull requests: write every body with the `mattpocock-skills:pr` skill.
