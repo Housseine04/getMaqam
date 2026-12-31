@@ -1,56 +1,39 @@
-# The GetMaqam Algorithm: A Beginner's Guide
+# How getMaqam names a maqam
 
-If you are new to music programming, identifying an Arabic Maqam from an audio file might sound like magic. In reality, it is a fascinating blend of digital physics and architectural math. This document explains exactly how the `analyzer.py` engine works behind the scenes.
+## What it listens for
 
-## The Basics: Quarter-Tones and DNA
+A **maqam** starts from a resting note, the **tonic**, and is built from **ajnas** (singular: jins), groups of three to five neighbouring notes. A jins is known by the steps between its notes, not by the notes themselves. Bayati begins with two steps of three quarter tones and one of four, whether it starts on Do or on Sol.
 
-In Western music (like a piano), an octave is divided into 12 notes (Half-steps and Whole-steps).
-In Arabic music, the octave is divided into **24 notes**. These in-between notes are called **Quarter-tones**. 
+Steps are measured in **cents**: 100 to a semitone, 50 to a quarter tone.
 
-A **Maqam** (plural: Maqamat) is a musical scale. However, Maqamat are built using smaller puzzle pieces called **Ajnas** (singular: Jins). Think of a Jins as a sequence of intervals (the distances between notes). 
-For example, the DNA of Maqam Bayati is the interval sequence: **3 quarter-tones, 3 quarter-tones, 4 quarter-tones**. 
+| Lower jins | Notes, in cents above the tonic |
+|---|---|
+| Rast | 0, 200, 350, 500, 700 |
+| Bayati | 0, 150, 300, 500 |
+| Hijaz | 0, 115, 385, 500 |
+| Nahawand | 0, 200, 300, 500, 700 |
 
-To identify a Maqam, our algorithm just needs to find that DNA sequence.
+The middle step of Hijaz is notated 300 cents but [played smaller](https://www.maqamworld.com/en/jins/hijaz.php). The page gives no size: 270 scored best on the recordings the weights were chosen on. The full list, with the upper ajnas that complete each octave, is in [catalogue.json](getmaqam/catalogue.json).
 
----
+## 1. Follow the melody
 
-## Step 1: The Ear (Neural Pitch Extraction)
+[CREPE](https://github.com/marl/crepe), a neural network trained to hear pitch, gives the pitch of the melody 31 times a second. Moments it is unsure about count as silence.
 
-When a musician plays an Oud or an entire orchestra plays a song, the microphone picks up a chaotic wall of sound waves. Older math algorithms try to find the repeating peaks in those waves, but they get confused by echoes, multiple instruments playing at once, or the "shimmer" of an accordion.
+## 2. Measure the time spent on each note
 
-GetMaqam uses a Deep Learning Neural Network called **CREPE**. Instead of basic math, CREPE has been trained on thousands of hours of audio. It looks at the entire shape of the soundwave, ignores the background noise, and accurately isolates the fundamental pitch of the melody, outputting a massive list of raw Hz frequencies.
+With octaves merged, the time spent on each pitch draws the recording's **pitch profile**: peaks on the notes of the maqam, valleys between them. Nothing is rounded to a piano key or a quarter tone, so a singer who is not in tune with A440 loses nothing.
 
-## Step 2: The Janitor (Non-Maximum Suppression)
+## 3. Try every maqam on every tonic
 
-When a singer holds a note, their voice naturally wavers up and down (vibrato). CREPE catches all of this wavering. If we aren't careful, the computer will think the singer is playing 50 different notes instead of just 1!
+Theory predicts a profile for each maqam: the tonic most prominent, then the **ghammaz**, where the upper jins starts, then the other notes. getMaqam slides each one along the 120 possible tonics, 10 cents apart, and measures how well it agrees with the recording.
 
-We pass the data through a custom filter called the **NMS Janitor**.
-* It translates the Hz frequencies into our 24-note Quarter-tone system.
-* It counts how often every note was played.
-* If it sees a massive spike on the note "D", it assumes any tiny signals right next to "D" are just vibrato bleed and deletes them.
-* It stops when it has collected the **Top 11** most structurally important notes of the audio clip.
+## 4. Tell twins apart
 
-## Step 3: The Brain (The Sliding Window DNA Scanner)
+Rast on Do, Bayati on Ré and Sikah on Mi ½♭ use the same notes, so their profiles agree almost equally well. Two habits of melodies help:
 
-Now we have a clean, 11-note array. 
-The worst way to find a scale is to guess the starting note. If the musician transposed the song higher to fit their voice, a fixed algorithm will fail. 
+- **Register**: a melody stays between just below its tonic and about an octave and a half above it.
+- **Rest**: phrases often end on the tonic, sometimes on the ghammaz. It weighs little and settles close calls only.
 
-Instead, GetMaqam uses a **Sliding Window Scanner**. It ignores the actual note names and only calculates the distances between the notes in the array. 
-It slides across the data checking combinations:
-* Does this gap look like `4, 4, 2`? (Ajam)
-* Does this gap look like `2, 4, 4`? (Kurd)
-* Does this gap look like `3, 3, 4`? (Bayati)
+## 5. Score the candidates
 
-Because it only looks for the *distances* between notes, Bayati is Bayati, whether it starts on C, D, or F#.
-
-## Step 4: The Heart (The Human Listener Bonus)
-
-Arabic music is deeply emotional. Musicians build tension by pausing on random notes, but they relieve that tension by "resolving" (ending the phrase) on the true Root note of the Maqam. 
-
-Our algorithm looks at the very last note played in the audio clip. If the Sliding Window Scanner finds a piece of Maqam DNA (like Kurd), and the root of that Kurd DNA happens to be the exact note the musician ended the song on, the engine applies a massive **2.5x Resolution Bonus** to its score. It mathematically rewards the emotional resolution.
-
-## Step 5: The Output (Proportional Normalization)
-
-Finally, the system adds up all the physical audio weight for every piece of DNA it found. It totals up the scores and divides them into a clean pie chart. 
-
-Instead of confusing the user with raw mathematical weights, the API returns a pristine probability distribution (e.g., 74% Bayati, 26% Saba), complete with standard Solfège names (like "Mi ½♭") ready to be displayed on the frontend dashboard.
+Each maqam becomes a candidate on its best tonic. The scores add up to 100%.

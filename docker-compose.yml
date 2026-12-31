@@ -3,10 +3,6 @@ services:
     build: ./audio-processing
     container_name: getmaqam-audio-processing
     restart: unless-stopped
-    environment:
-      API_BASE_URL: http://getmaqam-backend:8080/api
-    depends_on:
-      - backend
     expose:
       - "8000"
     networks:

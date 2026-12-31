@@ -12,7 +12,7 @@ HERE = Path(__file__).parent
 ANSWERS = HERE / "answers.csv"
 SCORES = HERE / "scores.md"
 README = HERE.parents[1] / "README.md"
-SCORED = ("recitation", "cairo", "ocmr")  # V1 needs the order of notes, which the oud corpus lacks. #8 adds it.
+SCORED = tuple(corpora.READERS)
 
 
 def main() -> int:
@@ -29,9 +29,10 @@ def main() -> int:
     kept = [a for a in score.parse(ANSWERS.read_text("utf-8")) if a.corpus not in chosen.only]
     answers = sorted(scored + kept, key=lambda a: SCORED.index(a.corpus))
     summary = score.summary(answers)
+    origin = "Written by `python -m benchmark --save`. [How to read them](../../README.md#accuracy)"
     files = {
         ANSWERS: score.dump(answers),
-        SCORES: f"# Scores\n\nWritten by `python -m benchmark --save`.\n\n{summary}\n{score.by_maqam(answers)}",
+        SCORES: f"# Scores\n\n{origin}\n\n{summary}\n{score.by_maqam(answers)}",
         README: _between_markers(README.read_text(encoding="utf-8"), summary),
     }
 

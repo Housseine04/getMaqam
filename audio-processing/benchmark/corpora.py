@@ -113,8 +113,8 @@ def cairo(data: Path) -> Iterator[Row]:
 def oud(data: Path) -> Iterator[Row]:
     """Solo oud improvisations, published as pitch profiles only.
 
-    Their notes are drawn from the profile of each fortieth of the recording. The order of notes inside
-    a fortieth is unknown, so phrase endings carry no information here.
+    Their pitches are drawn from the profile of each fortieth of the recording. Their order inside a fortieth is
+    unknown, so each stands alone between silences: nothing passes for a steady note.
     """
     for path in sorted((_maqamnet(data) / "arabic_oud/histograms").glob("*.npz")):
         with np.load(path, allow_pickle=False) as profile:
@@ -127,7 +127,9 @@ def oud(data: Path) -> Iterator[Row]:
             shares = np.cumsum(fine[steps % 60], axis=1)
             within = (rng.random(len(steps))[:, None] * shares[:, -1:] > shares).sum(axis=1)
             windows.append(20 * steps + 5 * within + 2.5)
-        yield path.stem, path.stem.split("--")[0], Contour(55 * 2 ** (np.concatenate(windows) / 1200), PYIN_STEP), None
+        hz = 55 * 2 ** (np.concatenate(windows) / 1200)
+        alone = np.stack([hz, np.full(len(hz), np.nan)], axis=1).ravel()
+        yield path.stem, path.stem.split("--")[0], Contour(alone, PYIN_STEP / 2), None
 
 
 def ocmr(data: Path) -> Iterator[Row]:

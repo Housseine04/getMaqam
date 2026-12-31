@@ -79,10 +79,11 @@ def test_cairo_files_are_found_whatever_the_accent_encoding(data):
     assert cairo.tonic == 135.2
 
 
-def test_oud_contours_keep_the_published_profile(data):
-    oud = load_one(data, "oud")
-    assert len(oud.contour.hz) == 200
-    assert 1200 * np.log2(oud.contour.hz / 110) == pytest.approx(12.5)
+def test_oud_contours_keep_the_published_profile_and_no_steady_note(data):
+    pitch, silence = load_one(data, "oud").contour.hz.reshape(-1, 2).T
+    assert len(pitch) == 200
+    assert 1200 * np.log2(pitch / 110) == pytest.approx(12.5)
+    assert np.isnan(silence).all()
 
 
 def test_a_busy_server_is_asked_again_after_the_wait_it_wants(tmp_path, monkeypatch):

@@ -18,11 +18,14 @@ _Avoid_: DNA, tetrachord
 The jins starting on the tonic. It gives the maqam its family.
 
 **Upper jins**:
-The jins starting on the ghammaz. It separates maqamat of one family, such as Rast and Suznak. A maqam can have more than one.
+A jins above the lower one. It separates maqamat of one family, such as Rast and Suznak. A maqam can have more than one.
 
 **Ghammaz**:
-The degree where the upper jins starts.
+The degree where the first upper jins starts.
 _Avoid_: dominant
+
+**Scale**:
+The notes of a maqam from its tonic to the octave. A maqam has one for each way to complete its octave with upper ajnas.
 
 **Tonic**:
 The note the melody rests on. Two maqamat can share every note and differ only by tonic.
@@ -30,6 +33,10 @@ _Avoid_: root, key
 
 **Twins**:
 Maqamat with the same notes and different tonics, such as Rast on Do and Sikah on Mi half-flat.
+
+**Register**:
+Where a melody sits relative to its tonic: from just below it to about an octave and a half above.
+_Avoid_: range, ambitus
 
 **Modulation**:
 A move to another maqam within one recording.
