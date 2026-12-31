@@ -2,9 +2,6 @@ import librosa
 import numpy as np
 import itertools
 import os
-import requests
-import torch
-import torchcrepe
 
 # Base URL for Spring Boot server (Docker internal service or configurable via env)
 API_BASE_URL = os.getenv("API_BASE_URL", "http://getmaqam-backend:8080/api")
@@ -44,6 +41,10 @@ SOLFEGE_MAP = [
 
 
 def extract_frequencies(file_path):
+    # Imported here so that tests of the search need no neural network
+    import torch
+    import torchcrepe
+
     print(f"Loading audio file: {file_path}...")
     
     # CREPE architecture expects 16000 Hz
