@@ -14,7 +14,7 @@ V1 rounds pitches to A440 quarter tones, then searches them for lower-jins inter
 | Nearest labelled recordings, same corpora | 93% | 65% |
 | Nearest labelled recordings, trained on the other corpus | 55% | 49% |
 
-Measured by a prototype on the pitch data published with [MaqamNet](https://github.com/Music-Intelligence-Lab/maqamnet). The oud data has no note order, which V1 needs.
+Measured by a prototype, before the benchmark existed, on the pitch data published with [MaqamNet](https://github.com/Music-Intelligence-Lab/maqamnet). The benchmark reads the same data slightly differently: its scores are below. The oud data has no note order, which V1 needs.
 
 ## As built
 
