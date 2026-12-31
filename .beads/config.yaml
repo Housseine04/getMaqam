@@ -73,3 +73,7 @@
 
 sync:
     remote: "git+ssh://git@github.com/Housseine04/getMaqam.git"
+export:
+    auto: true
+dolt:
+    auto-push: false
