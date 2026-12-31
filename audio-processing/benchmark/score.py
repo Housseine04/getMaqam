@@ -8,14 +8,20 @@ import math
 import random
 from collections import Counter
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from getmaqam import Contour, Identification, apart, identify
 
 from .corpora import Reference
 
 TONIC_TOLERANCE = 50  # cents
-CORPORA = {"recitation": "Quran recitation", "cairo": "Cairo Congress 1932", "oud": "Oud solos"}
+EXCERPT = 30  # seconds
+CORPORA = {
+    "recitation": "Quran recitation",
+    "cairo": "Cairo Congress 1932",
+    "oud": "Oud solos",
+    "ocmr": "Songs and instrumental pieces",
+}
 
 
 @dataclass(frozen=True)
@@ -26,7 +32,7 @@ class Answer:
     id: str
     maqam: str  # the right one
     said: str  # the first candidate, or "" when there was none
-    transposed: str  # the first candidate after a random transposition
+    excerpt: str  # the first candidate for an excerpt cut anywhere in the recording
     tonic: str  # "right", "wrong", or "" when the tonic is not annotated
 
     @property
@@ -40,7 +46,7 @@ def answer(reference: Reference, identify: Callable[..., Identification] = ident
         return found[0] if found else None
 
     best = first(reference.contour)
-    moved = first(reference.contour.transposed(random.Random(reference.id).uniform(-600, 600)))
+    clip = first(excerpt(reference.contour, random.Random(reference.id)))
     tonic = ""
     if reference.tonic:
         tonic = "right" if best and apart(best.tonic, reference.tonic) <= TONIC_TOLERANCE else "wrong"
@@ -49,22 +55,29 @@ def answer(reference: Reference, identify: Callable[..., Identification] = ident
         reference.id,
         reference.maqam,
         best.maqam if best else "",
-        moved.maqam if moved else "",
+        clip.maqam if clip else "",
         tonic,
     )
+
+
+def excerpt(contour: Contour, chance: random.Random) -> Contour:
+    """What someone submits who records part of a performance."""
+    length = round(EXCERPT / contour.step)
+    start = chance.randint(0, max(len(contour.hz) - length, 0))
+    return replace(contour, hz=contour.hz[start : start + length])
 
 
 def summary(answers: Iterable[Answer]) -> str:
     """One line per corpus."""
     lines = [
-        "| Corpus | Recordings | Right maqam | Right once transposed | Right maqam and tonic | No answer |",
+        f"| Corpus | Recordings | Right maqam | Right from {EXCERPT} seconds | Right maqam and tonic | No answer |",
         "|---|---|---|---|---|---|",
     ]
     for corpus, group in _by_corpus(answers):
         annotated = [a for a in group if a.tonic]
         lines.append(
             f"| {CORPORA[corpus]} | {len(group)} | {_share(sum(a.right for a in group), len(group))} "
-            f"| {_share(sum(a.transposed == a.maqam for a in group), len(group))} "
+            f"| {_share(sum(a.excerpt == a.maqam for a in group), len(group))} "
             f"| {_share(sum(a.right and a.tonic == 'right' for a in annotated), len(annotated))} "
             f"| {sum(not a.said for a in group)} |"
         )
@@ -139,4 +152,6 @@ def dump(answers: Iterable[Answer]) -> str:
 
 
 def parse(text: str) -> list[Answer]:
-    return [Answer(**row) for row in csv.DictReader(io.StringIO(text))]
+    """Answers saved before a column existed have it empty."""
+    fields = Answer.__dataclass_fields__
+    return [Answer(*[row.get(field, "") for field in fields]) for row in csv.DictReader(io.StringIO(text))]

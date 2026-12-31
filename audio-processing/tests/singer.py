@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 
 from getmaqam import Contour
@@ -22,7 +24,9 @@ SCALES = {
 
 
 def sing(maqam: str, tonic: float = 220.0, vibrato: float = 0, stop_early: bool = False, seed: int = 0) -> Contour:
-    """Six phrases that wander stepwise around the tonic or the ghammaz and rest there.
+    """Six phrases that wander stepwise above the tonic or the ghammaz, then descend and rest there.
+
+    Like real melodies, they rarely go below the tonic.
 
     `vibrato` is in cents. With `stop_early` the last phrase breaks off away from the tonic.
     """
@@ -40,7 +44,7 @@ def sing(maqam: str, tonic: float = 220.0, vibrato: float = 0, stop_early: bool 
     at = 0
     for number, home in enumerate(phrases):
         for _ in range(12):
-            towards = np.sign(home - at) or rng.choice([-1, 1])
+            towards = np.sign(home + 3 - at) or rng.choice([-1, 1])
             at = int(np.clip(at + (towards if rng.random() < 0.45 else rng.choice([-1, 1])), -1, 8))
             note(at, rng.uniform(0.15, 0.4))
         if stop_early and number == len(phrases) - 1:
@@ -51,4 +55,11 @@ def sing(maqam: str, tonic: float = 220.0, vibrato: float = 0, stop_early: bool 
             note(at, 0.2)
         note(home, 1.2)
         pitch.append(np.full(int(0.5 / STEP), np.nan))
+    return Contour(tonic * 2 ** (np.concatenate(pitch) / 1200), STEP)
+
+
+def play(notes: Sequence[int], tonic: float = 220.0) -> Contour:
+    """The notes up to the octave and back, each as long as the others."""
+    silence = np.full(2, np.nan)
+    pitch = [np.append(np.full(20, float(note)), silence) for note in [*notes, 1200, *notes[::-1]]]
     return Contour(tonic * 2 ** (np.concatenate(pitch) / 1200), STEP)

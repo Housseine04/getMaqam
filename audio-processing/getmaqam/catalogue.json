@@ -1,0 +1,22 @@
+{
+  "ajnas": {
+    "Ajam": [0, 200, 400, 500, 700],
+    "Bayati": [0, 150, 300, 500],
+    "Hijaz": [0, 115, 385, 500],
+    "Kurd": [0, 100, 300, 500],
+    "Nahawand": [0, 200, 300, 500, 700],
+    "Rast": [0, 200, 350, 500, 700],
+    "Saba": [0, 150, 300, 400],
+    "Sikah": [0, 150, 350]
+  },
+  "maqamat": {
+    "Ajam": { "lower": "Ajam", "upper": [["Ajam on 5"], ["Nahawand on 5"]] },
+    "Bayati": { "lower": "Bayati", "upper": [["Nahawand on 4"], ["Rast on 4"]] },
+    "Hijaz": { "lower": "Hijaz", "upper": [["Nahawand on 4"], ["Rast on 4"]] },
+    "Kurd": { "lower": "Kurd", "upper": [["Nahawand on 4"]] },
+    "Nahawand": { "lower": "Nahawand", "upper": [["Hijaz on 5"], ["Kurd on 5"]] },
+    "Rast": { "lower": "Rast", "upper": [["Rast on 5"], ["Nahawand on 5"], ["Hijaz on 5"]] },
+    "Saba": { "lower": "Saba", "upper": [["Hijaz on 3", "Ajam on 6"]] },
+    "Sikah": { "lower": "Sikah", "upper": [["Rast on 3", "Rast on 6"], ["Hijaz on 3", "Rast on 6"]] }
+  }
+}

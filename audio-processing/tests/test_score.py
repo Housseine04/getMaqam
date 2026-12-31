@@ -1,3 +1,4 @@
+import random
 from dataclasses import replace
 
 import numpy as np
@@ -35,27 +36,27 @@ def test_no_answer_is_wrong_and_counted():
     assert "no answer 1" in score.by_maqam([nothing])
 
 
-def test_a_transposed_copy_is_scored_apart():
-    def knows_only_a(recording, track):
+def test_an_excerpt_is_scored_apart():
+    def knows_only_whole_recordings(recording, track):
         contour = track(recording)
-        maqam = "Rast" if contour.hz[0] == 220 else "Sikah"
+        maqam = "Rast" if len(contour.hz) == 10_000 else "Sikah"
         return Identification((Candidate(maqam, 220.0, 1.0),), contour)
 
-    answers = [score.answer(recording(), knows_only_a)]
+    whole = replace(recording(), contour=Contour(np.full(10_000, 220.0), 0.01))
+    answers = [score.answer(whole, knows_only_whole_recordings)]
     assert "| 100% (21%–100%) | 0% (0%–79%) |" in score.summary(answers)
 
 
-def test_transposes_by_up_to_half_an_octave():
-    heard = []
+def test_an_excerpt_is_cut_anywhere():
+    contour = Contour(np.arange(10_000.0), 0.01)
+    cuts = [score.excerpt(contour, random.Random(seed)).hz for seed in range(200)]
+    assert {len(cut) for cut in cuts} == {3000}
+    assert min(cut[0] for cut in cuts) < 500 and max(cut[-1] for cut in cuts) > 9500
 
-    def listen(recording, track):
-        heard.append(track(recording).hz[0])
-        return Identification((), track(recording))
 
-    for number in range(50):
-        score.answer(replace(recording(), id=str(number)), listen)
-    moved = 1200 * np.log2(np.array(heard[1::2]) / 220)
-    assert 300 < abs(moved).max() <= 600
+def test_an_excerpt_of_a_short_recording_is_all_of_it():
+    contour = Contour(np.arange(50.0), 0.01)
+    assert len(score.excerpt(contour, random.Random(0)).hz) == 50
 
 
 def test_an_octave_up_doubles_the_pitch():
@@ -80,3 +81,8 @@ def test_sign_test(wins, losses, p):
 def test_answers_survive_being_saved():
     answers = [score.Answer("cairo", 'CD 1/02. "A", b', "Rast", "", "Saba", "wrong")]
     assert score.parse(score.dump(answers)) == answers
+
+
+def test_reads_answers_saved_with_other_columns():
+    [old] = score.parse("corpus,id,maqam,said,transposed,tonic\ncairo,one,Rast,Rast,Saba,right\n")
+    assert old == score.Answer("cairo", "one", "Rast", "Rast", "", "right")
