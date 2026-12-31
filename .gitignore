@@ -41,9 +41,14 @@ build/
 audio-processing/usefulcommands.txt
 *.wav
 
-# Python Virtual Environments
+# Python
+__pycache__/
+.pytest_cache/
 audio-processing/venv/
 .venv/
+
+# Downloaded pitch data, not ours to redistribute
+audio-processing/benchmark/data/
 
 #React
 logs
@@ -64,3 +69,7 @@ dist-ssr
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Local agent rules
+AGENT.md
+CLAUDE.local.md
