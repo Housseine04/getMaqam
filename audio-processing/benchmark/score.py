@@ -15,7 +15,12 @@ from getmaqam import Contour, Identification, apart, identify
 from .corpora import Reference
 
 TONIC_TOLERANCE = 50  # cents
-CORPORA = {"recitation": "Quran recitation", "cairo": "Cairo Congress 1932", "oud": "Oud solos"}
+CORPORA = {
+    "recitation": "Quran recitation",
+    "cairo": "Cairo Congress 1932",
+    "oud": "Oud solos",
+    "ocmr": "Songs and instrumental pieces",
+}
 
 
 @dataclass(frozen=True)

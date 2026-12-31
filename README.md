@@ -37,12 +37,13 @@ Measured on real recordings whose maqam is known, with 95% intervals:
 |---|---|---|---|---|---|
 | Quran recitation | 478 | 33% (29%–38%) | 31% (27%–35%) | – | 91 |
 | Cairo Congress 1932 | 97 | 33% (24%–43%) | 28% (20%–37%) | 25% (16%–38%) | 2 |
+| Songs and instrumental pieces | 1260 | 32% (29%–35%) | 27% (25%–30%) | – | 204 |
 
 <!-- /scores -->
 
-* Only recordings in one of the eight maqamat the app knows are scored: 97 of the 258 labelled Cairo recordings.
-* Solo instruments are not scored yet.
-* The scores start from published pitch data. The app's own pitch tracker is not measured yet.
+* Only recordings in one of the eight maqamat the app knows are scored: 97 of the 258 labelled Cairo recordings and 1,260 of the 1,511 songs and pieces.
+* Solo oud is not scored yet.
+* The scores start from published pitch data. Only the songs were tracked with CREPE, as the app does.
 * The Quran recitations come from two reciters. The tonic is annotated in 56 of the Cairo recordings.
 
 [Scores and confusions for each maqam](audio-processing/benchmark/scores.md)
@@ -53,7 +54,7 @@ To reproduce them:
 cd audio-processing
 pip install -r requirements-dev.txt
 python -m pytest           # sung test melodies, no download
-python -m benchmark        # downloads 70 MB of pitch data once
+python -m benchmark        # downloads 220 MB of pitch data once
 python -m benchmark --save # after changing identification: updates the committed scores
 ```
 
@@ -73,6 +74,7 @@ Every dataset, paper and pretrained model used to build, train or measure getMaq
 | [MaqamNet](https://github.com/Music-Intelligence-Lab/maqamnet), by Bakarji, Allami, El Asal and Abou Jaoude ([paper](https://doi.org/10.5281/zenodo.25466508)) | Source of the pitch data for the corpora below | Code: MIT. Pitch data: none stated |
 | [Maqam-478](https://figshare.com/articles/dataset/Maqam478_Qur_anic_Recitations_in_8_different_Maqams/13489359), by Shahriar and Tariq ([paper](https://ieeexplore.ieee.org/document/9496604)) | Benchmark: Quran recitation, pitch tracked with pYIN | None stated |
 | [ORD-CC32](https://doi.org/10.5281/zenodo.15682346), by Bozkurt ([paper](https://arxiv.org/abs/2506.14503)) | Benchmark: Cairo Congress 1932, pitch tracked with the predominant melody method of Atlı and others (2014) | CC BY-NC 4.0 |
+| [OCMR](https://doi.org/10.5281/zenodo.21660004), by Traver, Sidiq, Rowe and Eisenberg ([paper](https://doi.org/10.5281/zenodo.25466478)) | Benchmark: songs and instrumental pieces, pitch tracked with CREPE | CC BY-NC 4.0 |
 | 104 oud improvisations collected by the authors of MaqamNet, as pitch profiles | Measurements in [ADR 0002](docs/adr/0002-match-whole-pitch-profile.md) | None stated. The recordings are commercial |
 
 No recording or pitch data is redistributed here. The benchmark downloads it from its source.

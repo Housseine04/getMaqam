@@ -35,6 +35,7 @@ jobs:
       - run: python -m pytest
       - name: python -m benchmark --check
         shell: bash
+        # Not the songs: Zenodo refuses downloads for minutes at a time
         run: |
           git show HEAD^1:./benchmark/answers.csv > "$RUNNER_TEMP/before.csv" || true
-          python -m benchmark --check --against "$RUNNER_TEMP/before.csv" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m benchmark --check --only recitation cairo --against "$RUNNER_TEMP/before.csv" | tee -a "$GITHUB_STEP_SUMMARY"

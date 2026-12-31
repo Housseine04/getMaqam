@@ -6,6 +6,7 @@ Written by `python -m benchmark --save`.
 |---|---|---|---|---|---|
 | Quran recitation | 478 | 33% (29%–38%) | 31% (27%–35%) | – | 91 |
 | Cairo Congress 1932 | 97 | 33% (24%–43%) | 28% (20%–37%) | 25% (16%–38%) | 2 |
+| Songs and instrumental pieces | 1260 | 32% (29%–35%) | 27% (25%–30%) | – | 204 |
 
 ### Quran recitation
 
@@ -31,3 +32,16 @@ Written by `python -m benchmark --save`.
 | Rast | 22 | 32% | Sikah 4, Kurd 3, Saba 2 |
 | Saba | 13 | 46% | Bayati 2, Nahawand 2, Rast 1 |
 | Sikah | 8 | 50% | Ajam 1, Nahawand 1, Saba 1 |
+
+### Songs and instrumental pieces
+
+| Maqam | Recordings | Right | Most often mistaken for |
+|---|---|---|---|
+| Ajam | 114 | 30% | Kurd 28, no answer 19, Nahawand 17 |
+| Bayati | 380 | 29% | Sikah 79, no answer 49, Kurd 39 |
+| Hijaz | 135 | 23% | Kurd 28, Nahawand 22, no answer 18 |
+| Kurd | 173 | 47% | no answer 25, Nahawand 24, Sikah 18 |
+| Nahawand | 214 | 29% | Kurd 60, no answer 46, Sikah 23 |
+| Rast | 159 | 29% | Sikah 35, no answer 26, Bayati 18 |
+| Saba | 50 | 44% | no answer 13, Sikah 6, Rast 4 |
+| Sikah | 35 | 46% | no answer 8, Kurd 3, Saba 3 |
