@@ -25,7 +25,7 @@ def data(tmp_path):
     disc.mkdir(parents=True)
     on_disk = unicodedata.normalize("NFD", "01. Mélodie")
     with open(disc / f"{on_disk}.pickle", "wb") as file:
-        pickle.dump({"pitch_makam": np.array([np.nan, 135.0])}, file)
+        pickle.dump({"pitch_makam": np.array([np.nan, 135.0])}, file, protocol=4)  # as the corpus does
     with open(maqamnet / "cairo_congress/allfiles_metadata.csv", "w", encoding="utf-8", newline="") as file:
         table = csv.writer(file)
         table.writerow(["path", "mode", "tonic_Hz"])

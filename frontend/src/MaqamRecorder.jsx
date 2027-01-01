@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
+import { analyze } from './analyzer';
+import { LONGEST, PITCH, SHORTEST, record } from './take';
 
 /* ─── Oud SVG ──────────────────────────────────────────────────────────────── */
 function OudSVG({ stringsAnimating = false, style = {} }) {
@@ -145,11 +147,10 @@ export default function MaqamRecorder() {
   const [isRecording, setIsRecording] = useState(false);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
+  const [unsent, setUnsent] = useState(null); // a take the server could not analyse yet
 
-  const mediaRecorderRef = useRef(null);
-  const audioChunksRef = useRef([]);
+  const takeRef = useRef(null);
   const analyserRef = useRef(null);
-  const audioCtxRef = useRef(null);
   const waveRef = useRef(null);
   const rafRef = useRef(null);
 
@@ -182,65 +183,39 @@ export default function MaqamRecorder() {
     setTimeout(() => setStage(STAGE.RECORDING), 900);
   };
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: false }
-      });
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 64;
-      analyser.smoothingTimeConstant = 0.82;
-      src.connect(analyser);
-      analyserRef.current = analyser;
-      audioCtxRef.current = ctx;
-
-      mediaRecorderRef.current = new MediaRecorder(stream);
-      audioChunksRef.current = [];
-      mediaRecorderRef.current.ondataavailable = e => {
-        if (e.data.size > 0) audioChunksRef.current.push(e.data);
-      };
-      mediaRecorderRef.current.onstop = () => {
-        sendToBackend(new Blob(audioChunksRef.current));
-      };
-      mediaRecorderRef.current.start();
-      setIsRecording(true);
-      setError(null);
-    } catch {
-      setError('Microphone access denied. Please allow microphone permissions.');
-    }
+  const startRecording = () => {
+    takeRef.current?.drop(); // a double click
+    takeRef.current = record({
+      onStart: analyser => {
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.82;
+        analyserRef.current = analyser;
+        setIsRecording(true);
+        setError(null);
+      },
+      onEnd: (sound, seconds) => {
+        setIsRecording(false);
+        if (seconds >= PITCH) return send(sound);
+        setError(`Too short. Record at least ${SHORTEST} seconds.`);
+      },
+      onError: ({ name }) => setError(name === 'NotAllowedError'
+        ? 'Microphone access denied. Please allow microphone permissions.'
+        : 'No microphone could be used. Check that one is connected.'),
+    });
   };
 
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      cancelAnimationFrame(rafRef.current);
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-      mediaRecorderRef.current.stream.getTracks().forEach(t => t.stop());
-      audioCtxRef.current?.close();
-      setStage(STAGE.ANALYZING);
-    }
-  };
-
-  const sendToBackend = async (blob) => {
-    const formData = new FormData();
-    formData.append('file', blob, 'recording.webm');
-    try {
-      const response = await fetch('https://getmaqam.169-58-20-63.sslip.io/analyze-audio', {
-        method: 'POST', body: formData,
-      });
-      const data = await response.json();
-      if (data.status === 'success') setResults(data.results);
-      else setError(data.error || data.message || 'Could not identify the Maqam.');
-    } catch {
-      setError('Failed to connect to the analysis server. Is Python running?');
-    } finally {
-      setTimeout(() => setStage(STAGE.RESULTS), 600);
-    }
+  const send = async (sound) => {
+    setStage(STAGE.ANALYZING);
+    setError(null);
+    const answer = await analyze(sound);
+    if (answer.status === 'success') setResults(answer.results);
+    else setError(answer.message);
+    setUnsent(answer.again ? sound : null);
+    setTimeout(() => setStage(STAGE.RESULTS), 600);
   };
 
   const reset = () => {
+    takeRef.current?.drop();
     setStage(STAGE.LANDING);
     setResults(null);
     setError(null);
@@ -251,7 +226,6 @@ export default function MaqamRecorder() {
   const searchAgain = () => {
     setResults(null);
     setError(null);
-    setIsRecording(false);
     setStage(STAGE.RECORDING);
   };
 
@@ -356,17 +330,19 @@ export default function MaqamRecorder() {
                   Start Recording
                 </button>
               ) : (
-                <button className="btn-stop" onClick={stopRecording}>
+                <button className="btn-stop" onClick={() => takeRef.current.stop()}>
                   <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ marginRight: 8 }}>
                     <rect x="2" y="2" width="8" height="8" rx="2" fill="currentColor" />
                   </svg>
                   Stop &amp; Analyze
                 </button>
               )}
-              {isRecording && (
+              {isRecording ? (
                 <div className="live-row">
                   <span className="live-dot" /><span className="live-txt">Live</span>
                 </div>
+              ) : (
+                <p className="rec-sub">{SHORTEST} seconds to {LONGEST / 60} minutes</p>
               )}
             </div>
             {error && <p className="err">{error}</p>}
@@ -393,7 +369,8 @@ export default function MaqamRecorder() {
             {!primary && error ? (
               <div className="res-err">
                 <p>{error}</p>
-                <button className="btn-ghost" onClick={searchAgain}>Try Again</button>
+                {unsent && <button className="btn-ghost" onClick={() => send(unsent)}>Send Again</button>}
+                <button className="btn-ghost" onClick={searchAgain}>{unsent ? 'New Recording' : 'Try Again'}</button>
               </div>
             ) : primary ? (
               <div className="res-body">
@@ -586,7 +563,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 
 /* RECORDING — parked in corner */
 .o-corner {
-  bottom: -50px; left: -62px; width: 276px;
+  bottom: -50px; left: -62px; width: 276px; z-index: 5;
   opacity: 0.55; filter: brightness(0.55) saturate(0.55);
 }
 
@@ -724,7 +701,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .rec-panel {
   position: fixed; inset: 0;
   display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
+  align-items: center; justify-content: safe center; overflow-y: auto;
   padding: 0 24px; z-index: 10;
   animation: fadeUp 0.5s ease both;
 }
@@ -736,7 +713,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .rec-sub {
   font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
-  color: var(--amber); opacity: 0.38; margin-bottom: 0; text-align: center;
+  color: var(--amber); margin-bottom: 0; text-align: center;
 }
 
 /* Waveform scene */
@@ -955,11 +932,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   font-family: 'DM Mono', monospace; font-size: 9.9px; letter-spacing: 0.36em;
   text-transform: uppercase; padding: 12px 33px; border-radius: 50px;
   border: 1px solid rgba(196,145,58,0.2); background: transparent;
-  color: var(--amber); cursor: pointer; opacity: 0.55;
+  color: var(--amber); cursor: pointer;
   transition: all 0.22s; align-self: center;
 }
 .btn-ghost:hover {
-  opacity: 1; border-color: rgba(196,145,58,0.48);
+  border-color: rgba(196,145,58,0.48);
   background: rgba(196,145,58,0.06); transform: translateY(-1px);
 }
 
